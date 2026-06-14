@@ -1,36 +1,114 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SAHAYAK SWARM 🤝
 
-## Getting Started
+**Multi-Agent AI System for Government Welfare Scheme Discovery**
 
-First, run the development server:
+SAHAYAK SWARM uses 5 coordinated AI agents to help Indian citizens discover government welfare schemes they're eligible for, identify missing documents, auto-draft applications with downloadable PDFs, and track follow-up status with auto-escalation when applications are stuck.
 
+## 🏗️ Architecture
+
+Single Next.js 14 app with 5 specialized AI agents, each with a distinct system prompt:
+
+| Agent | Role | Badge |
+|-------|------|-------|
+| **Eligibility Discovery** | Cross-references citizen profile against 18 real government schemes | 🔍 |
+| **Document Gap Analysis** | Identifies missing documents with actionable guidance | 📋 |
+| **Application Drafting** | Auto-generates pre-filled application forms | ✍️ |
+| **Follow-Up & Escalation** | Monitors SLA deadlines, generates grievance letters | ⚠️ |
+| **Orchestrator** | Conversational interface routing to specialist agents | 🤝 |
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 18+
+- OpenRouter API key ([get one here](https://openrouter.ai/keys))
+
+### Setup
 ```bash
+# Clone and install
+cd sahayak
+npm install
+
+# Configure API key
+# Edit .env.local and add your OpenRouter API key
+OPENROUTER_API_KEY=your_key_here
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Demo Profile
+Click **"Load Demo Profile"** on the onboarding page to pre-fill:
+- **Ramesh Kumar**, 45, Farmer, Uttar Pradesh (Pratapgarh)
+- Income: ₹1.2 lakh, Family: 4, OBC, 2 acres land
+- Has: Aadhaar, Bank account linked to Aadhaar
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📱 User Flows
 
-## Learn More
+1. **Onboarding** → Fill profile + document checklist → triggers scheme discovery
+2. **Scheme Dashboard** → View eligible schemes with urgency scores + "why you qualify"
+3. **Document Check** → Per-scheme gap analysis with actionable next steps
+4. **Apply** → Auto-drafted application → Download PDF → Mark as submitted
+5. **Track & Escalate** → Simulate time passing → Auto-escalation when SLA exceeded → Download grievance letter PDF
+6. **Chat** → Natural language queries with voice input (Web Speech API)
 
-To learn more about Next.js, take a look at the following resources:
+## 🎯 Demo Walkthrough (for judges)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Open app → Click "Get Started"
+2. Click "Load Demo Profile" → "Next: Documents" → "Find My Schemes"
+3. Dashboard shows 8 eligible schemes — expand any card to see details
+4. Click "Check Documents" on PM-Kisan → see green ✓ / red ✗ for each document
+5. Click "Apply Now" → view auto-drafted application → "Download Application PDF"
+6. Click "Mark as Submitted" → go to "My Applications" tab
+7. Use "Simulate Time Passing" controls → click +10d repeatedly
+8. When SLA exceeds → **auto-escalation letter generated** with toast notification
+9. Download escalation letter PDF
+10. Try "Chat with SAHAYAK" tab for conversational queries
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🔧 Tech Stack
 
-## Deploy on Vercel
+- **Frontend**: Next.js 14 (App Router) + TypeScript + Tailwind CSS
+- **UI**: Custom shadcn/ui components (Radix UI primitives)
+- **LLM**: OpenRouter API (Claude Sonnet 4 via `anthropic/claude-sonnet-4-20250514`)
+- **State**: Zustand with localStorage persistence
+- **PDF**: jsPDF (client-side generation)
+- **Voice**: Web Speech API (browser-native)
+- **Data**: 18 real Indian government schemes (central + state-level)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📁 Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/
+│   ├── page.tsx              # Landing page with agent diagram
+│   ├── onboarding/page.tsx   # 2-step profile + documents form
+│   ├── dashboard/page.tsx    # Main dashboard (3 tabs)
+│   └── api/                  # 5 agent API routes
+│       ├── discover/         # Agent 1: Eligibility
+│       ├── documents/        # Agent 2: Document Gap
+│       ├── draft/            # Agent 3: Application Draft
+│       ├── escalation/       # Agent 4: Follow-Up
+│       └── chat/             # Agent 5: Orchestrator
+├── components/
+│   ├── SchemesList.tsx       # Scheme cards with actions
+│   ├── ApplicationsTracker.tsx # Status tracking + time sim
+│   └── ChatPanel.tsx         # Chat + voice input
+├── lib/
+│   ├── agents/               # 5 agent system prompts + logic
+│   ├── openrouter.ts         # OpenRouter API client
+│   ├── pdf.ts                # PDF generation
+│   ├── store.ts              # Zustand state management
+│   ├── fallback.ts           # Pre-cached demo responses
+│   └── types.ts              # TypeScript types
+└── data/
+    └── schemes.json          # 18 real government schemes
+```
+
+## ⚡ Fallback System
+
+If the OpenRouter API key is missing or rate-limited, the app gracefully falls back to pre-cached responses for the demo profile. The demo never shows a raw error screen.
+
+## 🎪 Hackathon Theme: Agentic & Autonomous Systems
+
+Every agent's output is visually distinguished with labeled badges, making the multi-agent orchestration **visible to judges** during the demo.
